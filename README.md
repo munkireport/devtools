@@ -3,7 +3,10 @@ Devtools Module
 
 Details information about the development tools on the Mac.
 
-Database:
+
+Table Schema
+---
+
 * cli_tools - VARCHAR(255) - Version of Command Line Tools installed
 * dashcode_version - VARCHAR(255) - Dashcode version installed
 * devtools_path - TEXT - Path to Xcode
