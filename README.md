@@ -22,5 +22,6 @@ Table Schema
 * watchos_simulator_sdks - TEXT - Installed versions of the watchOS simulator SDK installed
 * xcode_version - VARCHAR(255) - Version of Xcode installed
 * xquartz - VARCHAR(255) - Version of XQuartz installed
-
+* ipados_sdks - TEXT - Installed versions of the iPadOS SDK installed
+* ipados_simulator_sdks - TEXT - Installed versions of the iPadOS simulator SDK installed
 
