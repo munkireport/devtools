@@ -13,9 +13,12 @@ import platform
 import re
 
 def getOsVersion():
-    """Returns the minor OS version."""
-    os_version_tuple = platform.mac_ver()[0].split('.')
-    return int(os_version_tuple[1])
+    """Returns the Darwin version."""
+    # Catalina -> 10.15.7 -> 19.6.0 -> 19
+    # os_version_tuple = platform.mac_ver()[0].split('.')
+    # return int(os_version_tuple[1])
+    darwin_version_tuple = platform.release()[0].split('.')
+    return int(darwin_version_tuple[0]) 
 
 def get_dev_info():
     '''Uses system profiler to get dev tools for this machine.'''
@@ -42,8 +45,8 @@ def get_additional_tools():
     xquartz = ''
     cli_tools = ''
 
-    # Get XQuartz version, only for 10.6 and higher
-    if getOsVersion() > 5:
+    # Get XQuartz version, only for 10.6 (Darwin 10) and higher
+    if getOsVersion() > 9:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=org.macosforge.xquartz.pkg']
         proc = subprocess.Popen(cmd, shell=False, bufsize=-1,
                                 stdin=subprocess.PIPE,
@@ -56,8 +59,8 @@ def get_additional_tools():
             else:
                 xquartz = ''
 
-    # Get command lines tools version, different for 10.8 and below
-    if getOsVersion() < 9:
+    # Get command lines tools version, different for 10.8 (Darwin 12) and below
+    if getOsVersion() < 13:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=com.apple.pkg.DeveloperToolsCLI']
     else:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=com.apple.pkg.CLTools_Executables']
