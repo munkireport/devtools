@@ -17,7 +17,7 @@ def getOsVersion():
     # Catalina -> 10.15.7 -> 19.6.0 -> 19
     # os_version_tuple = platform.mac_ver()[0].split('.')
     # return int(os_version_tuple[1])
-    darwin_version_tuple = platform.release()[0].split('.')
+    darwin_version_tuple = platform.release().split('.')
     return int(darwin_version_tuple[0]) 
 
 def get_dev_info():
