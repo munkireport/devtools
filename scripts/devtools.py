@@ -12,7 +12,7 @@ import sys
 import platform
 import re
 
-def getOsVersion():
+def getDarwinVersion():
     """Returns the Darwin version."""
     # Catalina -> 10.15.7 -> 19.6.0 -> 19
     # os_version_tuple = platform.mac_ver()[0].split('.')
@@ -46,7 +46,7 @@ def get_additional_tools():
     cli_tools = ''
 
     # Get XQuartz version, only for 10.6 (Darwin 10) and higher
-    if getOsVersion() > 9:
+    if getDarwinVersion() > 9:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=org.macosforge.xquartz.pkg']
         proc = subprocess.Popen(cmd, shell=False, bufsize=-1,
                                 stdin=subprocess.PIPE,
@@ -60,7 +60,7 @@ def get_additional_tools():
                 xquartz = ''
 
     # Get command lines tools version, different for 10.8 (Darwin 12) and below
-    if getOsVersion() < 13:
+    if getDarwinVersion() < 13:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=com.apple.pkg.DeveloperToolsCLI']
     else:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=com.apple.pkg.CLTools_Executables']
