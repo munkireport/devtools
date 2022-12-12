@@ -1,4 +1,4 @@
-#!/usr/local/munkireport/munkireport-python2
+#!/usr/local/munkireport/munkireport-python3
 
 """
 Devtools for munkireport.
@@ -12,10 +12,13 @@ import sys
 import platform
 import re
 
-def getOsVersion():
-    """Returns the minor OS version."""
-    os_version_tuple = platform.mac_ver()[0].split('.')
-    return int(os_version_tuple[1])
+def getDarwinVersion():
+    """Returns the Darwin version."""
+    # Catalina -> 10.15.7 -> 19.6.0 -> 19
+    # os_version_tuple = platform.mac_ver()[0].split('.')
+    # return int(os_version_tuple[1])
+    darwin_version_tuple = platform.release().split('.')
+    return int(darwin_version_tuple[0]) 
 
 def get_dev_info():
     '''Uses system profiler to get dev tools for this machine.'''
@@ -25,7 +28,10 @@ def get_dev_info():
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     (output, unused_error) = proc.communicate()
     try:
-        plist = plistlib.readPlistFromString(output)
+        try:
+            plist = plistlib.readPlistFromString(output)
+        except AttributeError as e:
+            plist = plistlib.loads(output)
         # system_profiler xml is an array
         sp_dict = plist[0]
         items = sp_dict['_items'][0]
@@ -39,22 +45,22 @@ def get_additional_tools():
     xquartz = ''
     cli_tools = ''
 
-    # Get XQuartz version, only for 10.6 and higher
-    if getOsVersion() > 5:
+    # Get XQuartz version, only for 10.6 (Darwin 10) and higher
+    if getDarwinVersion() > 9:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=org.macosforge.xquartz.pkg']
         proc = subprocess.Popen(cmd, shell=False, bufsize=-1,
                                 stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         (output, unused_error) = proc.communicate()
-        for line in output.splitlines():
+        for line in output.decode().splitlines():
             if "version: " in line:
                 xquartz = line.split(' ')[1]
                 break
             else:
                 xquartz = ''
 
-    # Get command lines tools version, different for 10.8 and below
-    if getOsVersion() < 9:
+    # Get command lines tools version, different for 10.8 (Darwin 12) and below
+    if getDarwinVersion() < 13:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=com.apple.pkg.DeveloperToolsCLI']
     else:
         cmd = ['/usr/sbin/pkgutil', '--pkg-info=com.apple.pkg.CLTools_Executables']
@@ -62,7 +68,7 @@ def get_additional_tools():
                             stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     (output, unused_error) = proc.communicate()
-    for line in output.splitlines():
+    for line in output.decode().splitlines():
         if "version: " in line:
             cli_tools = line.split(' ')[1]
             break
@@ -99,23 +105,23 @@ def flatten_dev_info(obj):
         elif item == 'spdevtools_sdks':
             for sdk in obj['spdevtools_sdks']:
                 if sdk == 'iOS' or sdk == 'spios_sdks' or sdk == 'spiphoneos_sdks':                        
-                    out['ios_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['ios_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'iOS Simulator' or sdk == 'spiossim_sdks' or sdk == 'spiphonesim_sdks':
-                    out['ios_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['ios_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'macOS' or sdk == 'sposx_sdks' or sdk == 'spmacosx_sdks':
-                    out['macos_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['macos_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'tvOS':
-                    out['tvos_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['tvos_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'tvOS Simulator':
-                    out['tvos_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['tvos_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'watchOS':
-                    out['watchos_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['watchos_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'watchOS Simulator':
-                    out['watchos_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['watchos_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'iPadOS':
-                    out['ipados_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['ipados_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
                 elif sdk == 'iPadOS Simulator':
-                    out['ipados_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in obj['spdevtools_sdks'][sdk].items())
+                    out['ipados_simulator_sdks'] = ''.join('{} {}, '.format(key, val) for key, val in list(obj['spdevtools_sdks'][sdk].items()))
 
     return out
     
@@ -135,7 +141,11 @@ def main():
     # Write devtools results to cache
     cachedir = '%s/cache' % os.path.dirname(os.path.realpath(__file__))
     output_plist = os.path.join(cachedir, 'devtools.plist')
-    plistlib.writePlist(result, output_plist)
+    try:
+        plistlib.writePlist(result, output_plist)
+    except:
+        with open(output_plist, 'wb') as fp:
+            plistlib.dump(result, fp, fmt=plistlib.FMT_XML)
 #    print plistlib.writePlistToString(result)
 
 if __name__ == "__main__":
