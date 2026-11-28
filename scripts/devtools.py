@@ -28,10 +28,8 @@ def get_dev_info():
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     (output, unused_error) = proc.communicate()
     try:
-        try:
-            plist = plistlib.readPlistFromString(output)
-        except AttributeError as e:
-            plist = plistlib.loads(output)
+
+        plist = plistlib.loads(output)
         # system_profiler xml is an array
         sp_dict = plist[0]
         items = sp_dict['_items'][0]
@@ -139,13 +137,11 @@ def main():
     result = merge_two_dicts(get_additional_tools(), flatten_dev_info(info))
 
     # Write devtools results to cache
+
     cachedir = '%s/cache' % os.path.dirname(os.path.realpath(__file__))
     output_plist = os.path.join(cachedir, 'devtools.plist')
-    try:
-        plistlib.writePlist(result, output_plist)
-    except:
-        with open(output_plist, 'wb') as fp:
-            plistlib.dump(result, fp, fmt=plistlib.FMT_XML)
+    with open(output_plist, 'wb') as fp:
+        plistlib.dump(result, fp, fmt=plistlib.FMT_XML)
 #    print plistlib.writePlistToString(result)
 
 if __name__ == "__main__":

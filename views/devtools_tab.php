@@ -1,4 +1,10 @@
-<h2 data-i18n="devtools.clienttab"></h2>
+
+<div id="lister" style="font-size: large; float: right;">
+    <a href="/show/listing/devtools/devtools" title="List">
+        <i class="btn btn-default tab-btn fa fa-list-alt"></i>
+    </a>
+</div>
+<h2><i class="fa fa-code"></i> <span data-i18n="devtools.clienttab"></span></h2>
 
 <div id="devtools-msg" data-i18n="listing.loading" class="col-lg-12 text-center"></div>
 	<div id="devtools-view" class="row hide">
@@ -80,10 +86,31 @@
 <script>
 $(document).on('appReady', function(e, lang) {
 
+	// Show-menu badge: short version only ("27.2", not "27.2 (25400.63.5)").
+	var shortDevtoolsVersion = function(raw) {
+		var v = $.trim(raw == null ? '' : String(raw));
+		if (!v) {
+			return '';
+		}
+		var m = v.match(/^(\d+(?:\.\d+)*)\s*\(/);
+		if (m) {
+			return m[1];
+		}
+		m = v.match(/(\d+(?:\.\d+)+|\d+)/);
+		return m ? m[1] : v;
+	};
+
 	// Get devtools data
 	$.getJSON( appUrl + '/module/devtools/get_data/' + serialNumber, function( data ) {
 		if( ! data.devtools_version && ! data.cli_tools && ! data.xcode_version && ! data.xquartz){
             $('#devtools-msg').text(i18n.t('no_data'));
+            // Tab owns the badge (incl. empty) so Show-open cache cannot re-apply a stale version.
+            $('#devtools-cnt')
+                .empty()
+                .hide()
+                .removeClass('alert-success alert-warning alert-danger alert-info')
+                .removeAttr('data-mr-badge-pending')
+                .attr('data-mr-badge-from-tab', '1');
 		} else {
 
             // Hide
@@ -107,9 +134,34 @@ $(document).on('appReady', function(e, lang) {
             $('#devtools-watchos_sdks').text(data.watchos_sdks);
             $('#devtools-watchos_simulator_sdks').text(data.watchos_simulator_sdks);
             $('#devtools-xcode_version').text(data.xcode_version);
-            $('#devtools-xquartz').text(data.xquartz);  
+            $('#devtools-xquartz').text(data.xquartz);
+
+            var shortVer = shortDevtoolsVersion(data.xcode_version || data.devtools_version);
+            var $badge = $('#devtools-cnt');
+            $badge.removeClass('alert-success alert-warning alert-danger alert-info');
+            if (shortVer) {
+                $badge.text(shortVer).addClass('alert-info')
+                    .attr('data-mr-badge-from-tab', '1')
+                    .removeAttr('data-mr-badge-pending')
+                    .css('display', '');
+            } else {
+                // Empty but still tab-owned — block stale Show-menu cache re-apply.
+                $badge.empty().hide()
+                    .removeAttr('data-mr-badge-pending')
+                    .attr('data-mr-badge-from-tab', '1');
+            }
 		}
-	});    
+	}).fail(function() {
+		$('#devtools-msg').text(i18n.t('error.loading'));
+		// Fail ≠ no Xcode: show ? so transient errors don't wipe a good prefetch.
+		$('#devtools-cnt')
+			.text('?')
+			.removeClass('alert-success alert-warning alert-danger alert-info')
+			.addClass('alert-warning')
+			.removeAttr('data-mr-badge-pending data-mr-badge-from-tab')
+			
+			.css('display', '');
+	});
 });
 
 </script>

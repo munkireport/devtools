@@ -1,7 +1,12 @@
+icon: fa-code
 client_tabs:
     devtools:
         view: devtools_tab
         i18n: devtools.clienttab
+        badge: devtools-cnt
+        badge_source:
+            type: column
+            column: xcode_version
 listings:
     devtools:
         view: devtools_listing
