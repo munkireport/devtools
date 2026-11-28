@@ -1,4 +1,3 @@
-icon: fa-code
 client_tabs:
     devtools:
         view: devtools_tab

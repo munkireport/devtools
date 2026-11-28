@@ -1,6 +1,5 @@
 {
     "name": "munkireport/devtools",
     "description": "Module for munkireport.",
-    "license": "MIT",
-    "version": "3.1.0-RC1"
+    "license": "MIT"
 }

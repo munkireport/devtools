@@ -1,10 +1,5 @@
 
-<div id="lister" style="font-size: large; float: right;">
-    <a href="/show/listing/devtools/devtools" title="List">
-        <i class="btn btn-default tab-btn fa fa-list-alt"></i>
-    </a>
-</div>
-<h2><i class="fa fa-code"></i> <span data-i18n="devtools.clienttab"></span></h2>
+<h2><span data-i18n="devtools.clienttab"></span></h2>
 
 <div id="devtools-msg" data-i18n="listing.loading" class="col-lg-12 text-center"></div>
 	<div id="devtools-view" class="row hide">
