@@ -1,4 +1,4 @@
-i18n_title: devtools.clienttab
+i18n_title: devtools.reporttitle
 not_null_column: devtools_version
 table:
     -
